@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AssetChain — Blockchain-Based Asset Ownership Registry</title>
+    <meta name="description" content="Decentralized application for registering immutable digital and physical asset ownership on the Ethereum Sepolia blockchain with verifiable provenance history.">
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-group">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1 class="brand-title">AssetChain</h1>
+                    <span class="brand-tag">Sepolia Registry</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <!-- Contract Config Toggle -->
+                <button id="toggleConfigBtn" class="btn btn-ghost btn-sm" title="Smart Contract Configuration" aria-label="Smart Contract Settings">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span id="contractStatusBadge" class="status-indicator-inline status-pending">Contract: Not Set</span>
+                </button>
+
+                <!-- Network Status Pill -->
+                <div id="networkPill" class="network-badge not-connected">
+                    <span class="network-dot"></span>
+                    <span id="networkNameText">Disconnected</span>
+                </div>
+
+                <!-- Wallet Connect/Disconnect Button -->
+                <button id="connectWalletBtn" class="btn btn-primary btn-sm">
+                    <svg class="wallet-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 7h-9"></path>
+                        <path d="M14 17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2"></path>
+                        <rect x="16" y="11" width="6" height="8" rx="2"></rect>
+                        <circle cx="19" cy="15" r="1"></circle>
+                    </svg>
+                    <span id="connectWalletText">Connect MetaMask</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global System Banner Alerts -->
+    <div id="bannerContainer" class="banner-container">
+        <!-- Injected dynamically via app.js for wrong network, missing metamask, or missing contract -->
+    </div>
+
+    <!-- Contract Configuration Collapsible Bar -->
+    <section id="configBar" class="config-bar hidden" aria-label="Smart Contract Settings">
+        <div class="config-container">
+            <div class="config-info">
+                <span class="config-label">Contract Deployment on Sepolia</span>
+                <p class="config-desc">Compile & deploy <code>AssetRegistry.sol</code> on Remix, then paste your contract address here.</p>
+            </div>
+            <div class="config-input-group">
+                <input type="text" id="contractAddressInput" class="form-input form-mono" placeholder="0x... (Deployed contract address on Sepolia)" spellcheck="false" autocomplete="off">
+                <button id="saveContractBtn" class="btn btn-secondary btn-sm">Save & Connect</button>
+                <button id="resetContractBtn" class="btn btn-ghost btn-sm" title="Reset to default">Reset</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="main-layout">
+        <!-- Overview Dashboard Stats -->
+        <section class="stats-grid" aria-label="Registry Overview Stats">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Registered Assets</span>
+                    <div class="stat-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="3" y1="9" x2="21" y2="9"></line>
+                            <line x1="9" y1="21" x2="9" y2="9"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value" id="statTotalAssets">—</div>
+                <div class="stat-subtext" id="statTotalAssetsSub">Total on-chain registry count</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Connected Account</span>
+                    <div class="stat-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value mono-text truncate" id="statWalletAddress">Not Connected</div>
+                <div class="stat-subtext" id="statWalletBalance">Sepolia ETH Balance: —</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Network & Chain ID</span>
+                    <div class="stat-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value" id="statNetworkInfo">Sepolia (11155111)</div>
+                <div class="stat-subtext" id="statBlockNumber">Latest Block: —</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Contract Verified</span>
+                    <div class="stat-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value mono-text truncate" id="statContractDisplay">Not Linked</div>
+                <div class="stat-subtext">
+                    <a id="contractExplorerLink" href="#" target="_blank" rel="noopener noreferrer" class="link-external hidden">
+                        View on Sepolia Etherscan ↗
+                    </a>
+                    <span id="contractStatusNote">Enter address above</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Working Grid: Left Column (Forms) & Right Column (Search & Timeline) -->
+        <div class="dashboard-grid">
+            <!-- Left Column: Operations -->
+            <div class="dashboard-col left-col">
+                
+                <!-- Card 1: Asset Registration -->
+                <div class="content-card" id="registerCard">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h2 class="card-title">Register New Asset</h2>
+                            <p class="card-subtitle">Mint an immutable asset ownership record on Sepolia</p>
+                        </div>
+                        <span class="badge badge-accent">Action</span>
+                    </div>
+
+                    <form id="registerAssetForm" class="card-body form-stack" novalidate>
+                        <div class="form-group">
+                            <label for="assetNameInput" class="form-label">
+                                Asset Name <span class="required-indicator">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="assetNameInput" 
+                                class="form-input" 
+                                placeholder="e.g. MacBook Pro 16 M3 Max, Land Deed #402, Art Work #12" 
+                                maxlength="120"
+                                required
+                            >
+                            <span class="form-hint">A concise, identifiable name for the asset.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="assetDescriptionInput" class="form-label">
+                                Description & Provenance Metadata
+                            </label>
+                            <textarea 
+                                id="assetDescriptionInput" 
+                                class="form-input form-textarea" 
+                                placeholder="Enter serial numbers, model details, physical location, certification identifiers, or description..."
+                                rows="3"
+                                maxlength="500"
+                            ></textarea>
+                            <span class="form-hint">Stored permanently on-chain in the smart contract registry.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Assign Initial Ownership To</label>
+                            <div class="address-preview-box">
+                                <span class="preview-label">Your Wallet:</span>
+                                <span id="registerOwnerPreview" class="preview-address mono-text">Connect wallet first</span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="submitRegisterBtn" class="btn btn-primary btn-block">
+                                <span class="btn-spinner hidden" id="registerSpinner"></span>
+                                <span id="registerBtnText">Register Asset on Blockchain</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Card 2: Ownership Transfer -->
+                <div class="content-card" id="transferCard">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h2 class="card-title">Transfer Ownership</h2>
+                            <p class="card-subtitle">Permanently reassign asset title to another wallet address</p>
+                        </div>
+                        <span class="badge badge-warning">Owner Only</span>
+                    </div>
+
+                    <form id="transferAssetForm" class="card-body form-stack" novalidate>
+                        <div class="form-group">
+                            <label for="transferAssetIdInput" class="form-label">
+                                Asset ID <span class="required-indicator">*</span>
+                            </label>
+                            <div class="input-with-button">
+                                <input 
+                                    type="number" 
+                                    id="transferAssetIdInput" 
+                                    class="form-input form-mono" 
+                                    placeholder="e.g. 1" 
+                                    min="1" 
+                                    required
+                                >
+                                <button type="button" id="verifyOwnershipQuickBtn" class="btn btn-ghost btn-sm" title="Check ownership before transferring">
+                                    Check Status
+                                </button>
+                            </div>
+                            <span class="form-hint" id="transferAssetHint">Only the verified current owner can execute this transfer.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transferNewOwnerInput" class="form-label">
+                                Recipient Ethereum Address <span class="required-indicator">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="transferNewOwnerInput" 
+                                class="form-input form-mono" 
+                                placeholder="0x..." 
+                                maxlength="42" 
+                                required
+                            >
+                            <span class="form-hint">Must be a valid 42-character Ethereum address (not zero or self).</span>
+                        </div>
+
+                        <div class="security-warning-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            <div class="warning-text">
+                                <strong>Irreversible Action:</strong> Blockchain ownership transfers are permanent. Ensure the recipient address is accurate.
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="submitTransferBtn" class="btn btn-accent btn-block">
+                                <span class="btn-spinner hidden" id="transferSpinner"></span>
+                                <span id="transferBtnText">Transfer Ownership</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Search, Details & History Timeline -->
+            <div class="dashboard-col right-col">
+                
+                <!-- Card 3: Asset Search & Verification -->
+                <div class="content-card" id="searchCard">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h2 class="card-title">Registry Search & Verification</h2>
+                            <p class="card-subtitle">Query on-chain asset details, current titleholder, and registration date</p>
+                        </div>
+                        <span class="badge badge-info">Public Read</span>
+                    </div>
+
+                    <div class="card-body">
+                        <form id="searchAssetForm" class="search-form-row">
+                            <div class="search-input-wrapper">
+                                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input 
+                                    type="number" 
+                                    id="searchAssetIdInput" 
+                                    class="form-input form-mono search-input" 
+                                    placeholder="Enter unique Asset ID (e.g. 1)" 
+                                    min="1"
+                                    required
+                                >
+                            </div>
+                            <button type="submit" id="submitSearchBtn" class="btn btn-primary">
+                                <span class="btn-spinner hidden" id="searchSpinner"></span>
+                                <span id="searchBtnText">Verify Asset</span>
+                            </button>
+                        </form>
+
+                        <!-- Asset Details Display Panel -->
+                        <div id="assetDetailsContainer" class="asset-details-container">
+                            <!-- Empty State by default -->
+                            <div id="searchEmptyState" class="empty-state">
+                                <div class="empty-state-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                        <path d="M11 8v6"></path>
+                                        <path d="M8 11h6"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="empty-state-title">No Asset Selected</h3>
+                                <p class="empty-state-text">Enter an Asset ID above or register a new one to inspect its on-chain provenance and certificate.</p>
+                            </div>
+
+                            <!-- Active Asset Details Card (Hidden initially) -->
+                            <div id="activeAssetCard" class="active-asset-card hidden">
+                                <div class="asset-card-banner">
+                                    <div class="asset-badge-id">
+                                        <span>Asset ID #</span><strong id="detailAssetId">1</strong>
+                                    </div>
+                                    <div id="ownerStatusPill" class="owner-status-badge">
+                                        <!-- "You own this" or "External Owner" -->
+                                    </div>
+                                </div>
+
+                                <h3 id="detailAssetName" class="asset-card-name">Asset Name</h3>
+                                <p id="detailAssetDescription" class="asset-card-desc">Asset Description</p>
+
+                                <div class="asset-meta-grid">
+                                    <div class="meta-item">
+                                        <span class="meta-label">Current Owner</span>
+                                        <div class="meta-value-row">
+                                            <span id="detailAssetOwner" class="meta-value mono-text truncate">0x...</span>
+                                            <a id="detailOwnerEtherscanLink" href="#" target="_blank" rel="noopener noreferrer" class="link-icon-external" title="View address on Sepolia Etherscan">
+                                                ↗
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <div class="meta-item">
+                                        <span class="meta-label">Registration Date</span>
+                                        <span id="detailAssetTimestamp" class="meta-value">Oct 11, 2026, 12:00 UTC</span>
+                                    </div>
+
+                                    <div class="meta-item">
+                                        <span class="meta-label">Registry State</span>
+                                        <span class="status-badge-verified">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polyline points="20 6 9 17 4 12"></polyline>
+                                            </svg>
+                                            Verified On-Chain
+                                        </span>
+                                    </div>
+
+                                    <div class="meta-item">
+                                        <span class="meta-label">Quick Action</span>
+                                        <button id="quickPreloadTransferBtn" class="btn btn-secondary btn-xs">
+                                            Transfer This Asset →
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Chronological Ownership Timeline -->
+                <div class="content-card" id="timelineCard">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h2 class="card-title">Provenance & Ownership History</h2>
+                            <p class="card-subtitle">Verifiable chronological audit trail preserved on-chain</p>
+                        </div>
+                        <span class="badge badge-accent">Audit Trail</span>
+                    </div>
+
+                    <div class="card-body">
+                        <div id="timelineContainer" class="timeline-container">
+                            <!-- Empty State for timeline -->
+                            <div id="timelineEmptyState" class="empty-state">
+                                <div class="empty-state-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                </div>
+                                <h3 class="empty-state-title">No Audit History Loaded</h3>
+                                <p class="empty-state-text">Search for an asset above to load its complete on-chain chain of custody.</p>
+                            </div>
+
+                            <!-- Timeline List -->
+                            <div id="timelineEventsList" class="timeline-list hidden">
+                                <!-- Dynamic entries injected by app.js -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5: Recent On-Chain Explorer / My Assets Quick Browse -->
+                <div class="content-card" id="quickBrowseCard">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h2 class="card-title">Registry Quick Browse</h2>
+                            <p class="card-subtitle">Browse recently created assets in this smart contract</p>
+                        </div>
+                        <button id="refreshBrowseBtn" class="btn btn-ghost btn-xs" title="Refresh registry list">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <polyline points="1 20 1 14 7 14"></polyline>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <div id="quickBrowseList" class="quick-browse-items">
+                            <p class="text-muted text-sm">Connect wallet and configure contract address to explore on-chain assets.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Academic & Legal Disclaimer Banner -->
+        <footer class="app-footer">
+            <div class="disclaimer-content">
+                <div class="disclaimer-badge">Academic & Demonstration Project</div>
+                <p class="disclaimer-text">
+                    <strong>Important Legal Note:</strong> AssetChain is a decentralized educational registry operating on the Ethereum Sepolia testnet. 
+                    Recording an asset on the blockchain cryptographically verifies ownership by a private-key holder (wallet address). It does 
+                    <strong>not</strong> confer or substitute for legally verified government deed, civil title, or physical ownership of off-chain tangible property.
+                </p>
+                <div class="footer-links">
+                    <span>Etherscan Sepolia Explorer Compatible</span>
+                    <span>•</span>
+                    <span>Solidity ^0.8.20</span>
+                    <span>•</span>
+                    <span>ethers.js v6</span>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Floating Toast Notification System -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Ethers.js v6 Library via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+    
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
